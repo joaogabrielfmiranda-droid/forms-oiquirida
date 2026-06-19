@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oi, Quirida — Formulário</title>
+
+  <!-- ── Meta Pixel ── -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', 'SEU_PIXEL_ID_AQUI');
+    fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=SEU_PIXEL_ID_AQUI&ev=PageView&noscript=1"/></noscript>
+
+  <link rel="icon" href="https://i.imgur.com/Gd7AtnB.png" type="image/png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Arvo', serif;
+      background-color: #e4c5b8;
+      min-height: 100vh;
+    }
+
+    /* ════════════════════════════════════════
+       BACKGROUND LAYER — glows do sol/lua
+    ════════════════════════════════════════ */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+    }
+    /* grande glow à direita (sol) */
+    .orb-1 {
+      width: 700px; height: 700px;
+      right: -180px; top: 50%; transform: translateY(-50%);
+      background: radial-gradient(circle, rgba(255,242,230,0.62) 0%, rgba(243,225,213,0.3) 40%, transparent 70%);
+    }
+    /* glow suave embaixo-esquerda (lua) */
+    .orb-2 {
+      width: 520px; height: 520px;
+      left: -120px; bottom: -130px;
+      background: radial-gradient(circle, rgba(255,238,224,0.5) 0%, rgba(240,218,206,0.25) 45%, transparent 70%);
+    }
+    /* pequeno glow no canto superior-esquerdo */
+    .orb-3 {
+      width: 340px; height: 340px;
+      left: -80px; top: -80px;
+      background: radial-gradient(circle, rgba(255,245,237,0.4) 0%, transparent 65%);
+    }
+
+    /* ── Logo ── */
+    .logo {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      color: #ffffff;
+      font-family: 'Arvo', serif;
+      font-weight: 700;
+      font-size: 1.06rem;
+      letter-spacing: 0.06em;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    /* ════════════════════════════════════════
+       FORM — layout dos slides
+    ════════════════════════════════════════ */
+    .fw {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Cada slide ocupa 100vh e centraliza vertical + horizontalmente */
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Bloco de conteúdo com largura máxima */
+    .slide-inner {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Tela de agradecimento — texto centrado */
+    #slide-done { text-align: center; }
+    #slide-done .slide-inner { max-width: 540px; }
+
+    /* ── Pergunta ── */
+    .q {
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Campo de texto ── */
+    .field {
+      display: block;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(201,168,154,.7);
+      font-family: 'Arvo', serif;
+      font-size: 1rem;
+      color: #ea72a5;
+      padding: 8px 2px 10px;
+      outline: none;
+      caret-color: #ea72a5;
+      transition: border-color .2s;
+    }
+    .field::placeholder { color: #ea72a5; opacity: .55; }
+    .field:focus        { border-bottom-color: #ea72a5; }
+    .field.err          { border-bottom-color: #d94f4f; animation: shake .4s ease; }
+
+    /* ── Telefone ── */
+    .phone-row {
+      display: flex; align-items: center; gap: 5px;
+      max-width: 400px;
+      border-bottom: 1.5px solid rgba(201,168,154,.7);
+      padding-bottom: 10px;
+      transition: border-color .2s;
+    }
+    .phone-row.focused { border-bottom-color: #ea72a5; }
+    .phone-row.err     { border-bottom-color: #d94f4f; animation: shake .4s ease; }
+
+    .country-wrap { position: relative; }
+    .flag-btn {
+      display: flex; align-items: center; gap: 3px;
+      background: none; border: none; cursor: pointer; padding: 2px 6px 2px 0;
+    }
+    .flag-icon { font-size: 1.2rem; line-height: 1; }
+    .chev      { color: rgba(201,168,154,.9); font-size: .6rem; }
+
+    .country-dd {
+      display: none;
+      position: absolute; top: calc(100% + 4px); left: 0;
+      background: #f5ebe6; border: 1px solid #e7996f;
+      border-radius: 6px; z-index: 99;
+      min-width: 200px; box-shadow: 0 6px 20px rgba(0,0,0,.12); overflow: hidden;
+    }
+    .country-dd.open { display: block; }
+    .c-item {
+      padding: 9px 15px; cursor: pointer;
+      font-family: 'Arvo', serif; font-size: .84rem; color: #7a5248;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .c-item:hover { background: rgba(231,153,111,.18); }
+
+    .ph-paren { color: rgba(234,114,165,.5); font-size: 1rem; }
+    .ph-ddd {
+      width: 32px; background: transparent; border: none;
+      font-family: 'Arvo', serif; font-size: 1rem;
+      color: #ea72a5; outline: none; caret-color: #ea72a5; text-align: center;
+    }
+    .ph-ddd::placeholder { color: #ea72a5; opacity: .45; }
+    .ph-num {
+      flex: 1; background: transparent; border: none;
+      font-family: 'Arvo', serif; font-size: 1rem;
+      color: #ea72a5; outline: none; caret-color: #ea72a5;
+    }
+    .ph-num::placeholder { color: #ea72a5; opacity: .45; }
+
+    /* ── Múltipla escolha ── */
+    .choices {
+      display: flex; flex-direction: column;
+      gap: 10px; margin-bottom: 1.5rem;
+    }
+    .choice {
+      display: flex; align-items: center; gap: 12px;
+      border: 1.5px solid rgba(234,114,165,.6); border-radius: 5px;
+      padding: 12px 16px; cursor: pointer;
+      color: #ea72a5; font-family: 'Arvo', serif;
+      font-size: .95rem; line-height: 1.4;
+      transition: background .15s, border-color .15s; user-select: none;
+    }
+    .choice:hover       { background: rgba(234,114,165,.07); border-color: #ea72a5; }
+    .choice.sel         { background: rgba(234,114,165,.13); border-color: #ea72a5; }
+    .choices.err .choice { animation: shake .4s ease; }
+
+    .badge {
+      flex-shrink: 0; width: 22px; height: 22px;
+      border-radius: 50%; border: 1.5px solid currentColor;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .63rem; font-weight: 700;
+      transition: background .15s, color .15s;
+    }
+    .choice.sel .badge { background: #ea72a5; color: #fff; border-color: #ea72a5; }
+
+    .outro-field {
+      flex: 1; background: transparent; border: none;
+      font-family: 'Arvo', serif; font-size: .95rem;
+      color: #ea72a5; outline: none; caret-color: #ea72a5;
+    }
+    .outro-field::placeholder { color: #ea72a5; opacity: .55; }
+
+    /* ── Botões ── */
+    .actions {
+      display: flex; flex-direction: column;
+      align-items: flex-start; gap: 0;
+      margin-top: 1.5rem;
+    }
+    .btn-next {
+      background: #e7996f; color: #fff; border: none;
+      font-family: 'Arvo', serif; font-size: .95rem;
+      padding: 11px 22px; border-radius: 5px;
+      cursor: pointer; transition: background .2s; margin-bottom: 6px;
+    }
+    .btn-next:hover { background: #cf8560; }
+    .btn-back {
+      background: transparent; border: none;
+      font-family: 'Arvo', serif; font-size: .8rem;
+      color: rgba(255,255,255,.5); cursor: pointer;
+      padding: 6px 2px; transition: color .2s;
+    }
+    .btn-back:hover { color: rgba(255,255,255,.85); }
+
+    /* ── Obrigado ── */
+    .done-icon  { margin-bottom: 1.4rem; opacity: .85; }
+    .done-title { color: #fff; font-size: 1.15rem; font-weight: 700; line-height: 1.5; margin-bottom: .9rem; }
+    .done-body  { color: rgba(255,255,255,.85); font-size: .9rem; line-height: 1.7; }
+
+    /* ── Animações ── */
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)}
+      40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+    }
+
+    @media (max-width: 640px) {
+      .q { font-size: 1.05rem; }
+      .cloud-layer { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Logo -->
+<div class="logo">OI, QUIRIDA</div>
+
+<!-- ════ BACKGROUND GLOWS (sol / lua) ════ -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+
+<!-- ════ FORMULÁRIO ════ -->
+<div class="fw">
+
+  <!-- Q1: Nome -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-inner">
+      <p class="q">Qual é o seu nome?</p>
+      <input id="q1" class="field" type="text" placeholder="Sua resposta..." autocomplete="given-name" />
+      <div class="actions">
+        <button class="btn-next" onclick="advance(1)">Responder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2: Instagram -->
+  <div class="slide" id="slide-2">
+    <div class="slide-inner">
+      <p class="q">Qual o @ da sua empresa no instagram?</p>
+      <input id="q2" class="field" type="text" placeholder="Sua resposta..." autocomplete="off" />
+      <div class="actions">
+        <button class="btn-next" onclick="advance(2)">Avançar</button>
+        <button class="btn-back" onclick="retreat(2)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3: Telefone -->
+  <div class="slide" id="slide-3">
+    <div class="slide-inner">
+      <p class="q">Qual o seu número de melhor contato?</p>
+      <div class="phone-row" id="phone-row">
+        <div class="country-wrap">
+          <button class="flag-btn" onclick="toggleDD(event)">
+            <span class="flag-icon" id="sel-flag">🇧🇷</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="country-dd" id="country-dd">
+            <div class="c-item" onclick="pickCountry('🇧🇷')">🇧🇷 Brasil (+55)</div>
+            <div class="c-item" onclick="pickCountry('🇵🇹')">🇵🇹 Portugal (+351)</div>
+            <div class="c-item" onclick="pickCountry('🇺🇸')">🇺🇸 EUA (+1)</div>
+            <div class="c-item" onclick="pickCountry('🇦🇷')">🇦🇷 Argentina (+54)</div>
+            <div class="c-item" onclick="pickCountry('🇲🇽')">🇲🇽 México (+52)</div>
+          </div>
+        </div>
+        <span class="ph-paren">(</span>
+        <input id="q3ddd" class="ph-ddd" type="tel" maxlength="2" placeholder="00"
+               oninput="fmtDDD(this)" onkeydown="blockNonDigit(event)"
+               onfocus="document.getElementById('phone-row').classList.add('focused')"
+               onblur="document.getElementById('phone-row').classList.remove('focused')" />
+        <span class="ph-paren">)</span>
+        <input id="q3num" class="ph-num" type="tel" maxlength="10" placeholder="00000-0000"
+               oninput="fmtNum(this)" onkeydown="blockNonDigitNum(event)"
+               onfocus="document.getElementById('phone-row').classList.add('focused')"
+               onblur="document.getElementById('phone-row').classList.remove('focused')" />
+      </div>
+      <div class="actions">
+        <button class="btn-next" onclick="advance(3)">Avançar</button>
+        <button class="btn-back" onclick="retreat(3)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4: Categoria -->
+  <div class="slide" id="slide-4">
+    <div class="slide-inner">
+      <p class="q">Em qual dessas categorias você se encaixa?</p>
+      <div class="choices" id="choices-4">
+        <div class="choice" data-v="Clínica Médica"       onclick="pick(4,this)"><span class="badge">A</span><span>Clínica Médica</span></div>
+        <div class="choice" data-v="Médico Autônomo"      onclick="pick(4,this)"><span class="badge">B</span><span>Médico Autônomo</span></div>
+        <div class="choice" data-v="Clínica Estética"     onclick="pick(4,this)"><span class="badge">C</span><span>Clínica Estética</span></div>
+        <div class="choice" data-v="Clínica Odontológica" onclick="pick(4,this)"><span class="badge">D</span><span>Clínica Odontológica</span></div>
+        <div class="choice" data-v="" onclick="pickOutro(4,this)">
+          <span class="badge">E</span>
+          <input class="outro-field" id="outro-4" type="text" placeholder="Outro..."
+                 onclick="event.stopPropagation();pickOutro(4,this.closest('.choice'))"
+                 oninput="st[4]&&(st[4].v=this.value)" />
+        </div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn-next" onclick="advance(4)">Avançar</button>
+        <button class="btn-back" onclick="retreat(4)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5: Faturamento -->
+  <div class="slide" id="slide-5">
+    <div class="slide-inner">
+      <p class="q">Qual o seu faturamento mensal?</p>
+      <div class="choices" id="choices-5">
+        <div class="choice" data-v="de R$10.000 à R$30.000"   onclick="pick(5,this)"><span class="badge">A</span><span>de R$10.000 à R$30.000</span></div>
+        <div class="choice" data-v="de R$30.000 à R$50.000"   onclick="pick(5,this)"><span class="badge">B</span><span>de R$30.000 à R$50.000</span></div>
+        <div class="choice" data-v="de R$50.000 à R$100.000"  onclick="pick(5,this)"><span class="badge">C</span><span>de R$50.000 à R$100.000</span></div>
+        <div class="choice" data-v="de R$100.000 à R$200.000" onclick="pick(5,this)"><span class="badge">D</span><span>de R$100.000 à R$200.000</span></div>
+        <div class="choice" data-v="de R$250.000 à R$500.000" onclick="pick(5,this)"><span class="badge">E</span><span>de R$250.000 à R$500.000</span></div>
+        <div class="choice" data-v="Acima de R$500.000"        onclick="pick(5,this)"><span class="badge">F</span><span>Acima de R$500.000</span></div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn-next" onclick="advance(5)">Avançar</button>
+        <button class="btn-back" onclick="retreat(5)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6: Agência -->
+  <div class="slide" id="slide-6">
+    <div class="slide-inner">
+      <p class="q">Já trabalhou com alguma agência de marketing?</p>
+      <div class="choices" id="choices-6">
+        <div class="choice" data-v="Sim, estou com eles até hoje"                                                  onclick="pick(6,this)"><span class="badge">A</span><span>Sim, estou com eles até hoje</span></div>
+        <div class="choice" data-v="Já trabalhei, mas não tive bons resultados"                                    onclick="pick(6,this)"><span class="badge">B</span><span>Já trabalhei, mas não tive bons resultados</span></div>
+        <div class="choice" data-v="Apenas com prestadores de serviço ( Gestores de tráfego, social media, etc )" onclick="pick(6,this)"><span class="badge">C</span><span>Apenas com prestadores de serviço ( Gestores de tráfego, social media, etc )</span></div>
+        <div class="choice" data-v="Não, nunca trabalhei"                                                          onclick="pick(6,this)"><span class="badge">D</span><span>Não, nunca trabalhei</span></div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn-next" onclick="advance(6)">Avançar</button>
+        <button class="btn-back" onclick="retreat(6)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7: Urgência -->
+  <div class="slide" id="slide-7">
+    <div class="slide-inner">
+      <p class="q">O quão urgente é para você ter uma solução de marketing realmente eficaz?</p>
+      <div class="choices" id="choices-7">
+        <div class="choice" data-v="Prioridade Alta: preciso resolver o mais rápido possível" onclick="pick(7,this)"><span class="badge">A</span><span>Prioridade Alta: preciso resolver o mais rápido possível</span></div>
+        <div class="choice" data-v="Prioridade Média: tenho outros desafios mais importantes" onclick="pick(7,this)"><span class="badge">B</span><span>Prioridade Média: tenho outros desafios mais importantes</span></div>
+        <div class="choice" data-v="Prioridade Baixa: não preciso de mais lucro e pacientes" onclick="pick(7,this)"><span class="badge">C</span><span>Prioridade Baixa: não preciso de mais lucro e pacientes</span></div>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn-next" onclick="advance(7)">Avançar</button>
+        <button class="btn-back" onclick="retreat(7)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8: Resultado -->
+  <div class="slide" id="slide-8">
+    <div class="slide-inner">
+      <p class="q">Para que possamos criar um plano de ação totalmente exclusivo, qual é o resultado que você espera alcançar com este novo canal de vendas e posicionamento?</p>
+      <input id="q8" class="field" type="text" placeholder="Sua resposta..." />
+      <div class="actions">
+        <button class="btn-next" onclick="submitForm()">✓ Enviar respostas</button>
+        <button class="btn-back" onclick="retreat(8)">← Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Obrigado -->
+  <div class="slide" id="slide-done">
+    <div class="slide-inner">
+      <div class="done-icon">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"
+                stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="done-title">Parabéns, você está prestes a dar um passo importante na sua operação! Mas atenção...</p>
+      <p class="done-body">Muito em breve nosso time de especialistas ENTRARÁ EM CONTATO no seu WHATSAPP para agendar, sua resposta é essencial para dar andamento no seu projeto.</p>
+    </div>
+  </div>
+
+</div><!-- /.fw -->
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────
+const st = { 1:'', 2:'', 3:{ddd:'',num:''}, 4:null, 5:null, 6:null, 7:null, 8:'' };
+let cur = 1;
+const LAST = 8;
+
+// ── Transition ────────────────────────────────────────────────────────
+function goTo(id, dir) {
+  const from = document.querySelector('.slide.active');
+  const to   = document.getElementById(id);
+  if (!from || !to || from === to) return;
+
+  const outY = dir === 'fwd' ? '-45px' : '45px';
+  const inY  = dir === 'fwd' ?  '45px' : '-45px';
+
+  from.style.transition    = 'opacity .32s ease, transform .32s ease';
+  from.style.transform     = 'translateY(' + outY + ')';
+  from.style.opacity       = '0';
+  from.style.pointerEvents = 'none';
+
+  to.style.transition = 'none';
+  to.style.transform  = 'translateY(' + inY + ')';
+  to.style.opacity    = '0';
+  to.classList.add('active');
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    to.style.transition    = 'opacity .32s ease, transform .32s ease';
+    to.style.transform     = 'translateY(0)';
+    to.style.opacity       = '1';
+    to.style.pointerEvents = '';
+    const inp = to.querySelector('input:not([type=hidden])');
+    if (inp) setTimeout(() => inp.focus(), 60);
+  }));
+
+  setTimeout(() => {
+    from.classList.remove('active');
+    from.style.transition = from.style.transform = from.style.opacity = from.style.pointerEvents = '';
+  }, 380);
+}
+
+// ── Forward / Back ────────────────────────────────────────────────────
+function advance(n) {
+  if (!validate(n)) return;
+  saveQ(n);
+  if (n === LAST) { doSubmit(); return; }
+  goTo('slide-' + (n + 1), 'fwd');
+  cur = n + 1;
+  if (n === 1) trackPixel('Lead');
+}
+
+function retreat(n) {
+  saveQ(n);
+  goTo('slide-' + (n - 1), 'back');
+  cur = n - 1;
+  setTimeout(() => restoreQ(n - 1), 50);
+}
+
+// ── Save / Restore ────────────────────────────────────────────────────
+function saveQ(n) {
+  if (n === 1) st[1] = document.getElementById('q1').value;
+  if (n === 2) st[2] = document.getElementById('q2').value;
+  if (n === 3) st[3] = { ddd: document.getElementById('q3ddd').value, num: document.getElementById('q3num').value };
+  if (n === 8) st[8] = document.getElementById('q8').value;
+}
+
+function restoreQ(n) {
+  if (n === 1 && st[1]) document.getElementById('q1').value = st[1];
+  if (n === 2 && st[2]) document.getElementById('q2').value = st[2];
+  if (n === 3 && st[3]) {
+    document.getElementById('q3ddd').value = st[3].ddd;
+    document.getElementById('q3num').value = st[3].num;
+  }
+  if (n === 8 && st[8]) document.getElementById('q8').value = st[8];
+}
+
+// ── Validation ────────────────────────────────────────────────────────
+function validate(n) {
+  if (n === 1 && !document.getElementById('q1').value.trim()) { shakeField('q1'); return false; }
+  if (n === 2 && !document.getElementById('q2').value.trim()) { shakeField('q2'); return false; }
+  if (n === 3) {
+    const ddd    = document.getElementById('q3ddd').value.trim();
+    const digits = document.getElementById('q3num').value.replace('-','');
+    if (ddd.length !== 2 || digits.length !== 9) { shakeEl('phone-row'); return false; }
+  }
+  if ([4,5,6,7].includes(n)) {
+    if (!st[n]) { shakeEl('choices-' + n); return false; }
+    if (n === 4 && st[4].outro && !st[4].v.trim()) { document.getElementById('outro-4').focus(); return false; }
+  }
+  if (n === 8 && !document.getElementById('q8').value.trim()) { shakeField('q8'); return false; }
+  return true;
+}
+
+function shakeField(id) {
+  const el = document.getElementById(id);
+  el.classList.add('err'); el.focus();
+  setTimeout(() => el.classList.remove('err'), 1800);
+}
+function shakeEl(id) {
+  const el = document.getElementById(id);
+  el.classList.add('err');
+  setTimeout(() => el.classList.remove('err'), 700);
+}
+
+// ── Choice selection ──────────────────────────────────────────────────
+function pick(n, el) {
+  document.querySelectorAll('#choices-' + n + ' .choice').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  st[n] = { v: el.dataset.v, outro: false };
+}
+
+function pickOutro(n, el) {
+  document.querySelectorAll('#choices-' + n + ' .choice').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  const inp = el.querySelector('.outro-field');
+  st[n] = { v: inp ? inp.value : '', outro: true };
+  if (inp) setTimeout(() => inp.focus(), 10);
+}
+
+// ── Phone formatting ──────────────────────────────────────────────────
+function blockNonDigit(e) {
+  if (['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) return;
+  if (!/^\d$/.test(e.key)) e.preventDefault();
+}
+function blockNonDigitNum(e) {
+  if (['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(e.key)) return;
+  if (!/^\d$/.test(e.key)) e.preventDefault();
+  const digits = e.target.value.replace('-','').length;
+  if (digits >= 9 && /^\d$/.test(e.key)) e.preventDefault();
+}
+function fmtDDD(el) {
+  el.value = el.value.replace(/\D/g,'').slice(0,2);
+  if (el.value.length === 2) document.getElementById('q3num').focus();
+}
+function fmtNum(el) {
+  const d = el.value.replace(/\D/g,'').slice(0,9);
+  el.value = d.length > 5 ? d.slice(0,5) + '-' + d.slice(5) : d;
+}
+
+// ── Country dropdown ──────────────────────────────────────────────────
+function toggleDD(e) {
+  e.stopPropagation();
+  document.getElementById('country-dd').classList.toggle('open');
+}
+function pickCountry(flag) {
+  document.getElementById('sel-flag').textContent = flag;
+  document.getElementById('country-dd').classList.remove('open');
+  document.getElementById('q3ddd').focus();
+}
+document.addEventListener('click', () => document.getElementById('country-dd').classList.remove('open'));
+
+// ── Submit ────────────────────────────────────────────────────────────
+async function doSubmit() {
+  saveQ(8);
+  const data = {
+    nome:        st[1],
+    instagram:   st[2],
+    telefone:    '(' + st[3].ddd + ') ' + st[3].num,
+    categoria:   st[4]?.v,
+    faturamento: st[5]?.v,
+    agencia:     st[6]?.v,
+    urgencia:    st[7]?.v,
+    resultado:   st[8]
+  };
+
+  // Bloqueia o botão durante o envio
+  const btn = document.querySelector('#slide-8 .btn-next');
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
+  try {
+    const res = await fetch('https://formspree.io/f/mrevnlpk', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body:    JSON.stringify(data)
+    });
+
+    if (res.ok) {
+      trackPixel('CompleteRegistration');
+      goTo('slide-done', 'fwd');
+      cur = 0;
+    } else {
+      const json = await res.json().catch(() => ({}));
+      console.error('Formspree error:', json);
+      if (btn) { btn.disabled = false; btn.textContent = '✓ Enviar respostas'; }
+      alert('Algo deu errado. Tente novamente.');
+    }
+  } catch (err) {
+    console.error('Network error:', err);
+    if (btn) { btn.disabled = false; btn.textContent = '✓ Enviar respostas'; }
+    alert('Erro de conexão. Verifique sua internet e tente novamente.');
+  }
+}
+
+function submitForm() {
+  if (!validate(8)) return;
+  doSubmit();
+}
+function trackPixel(event) {
+  if (typeof fbq === 'function') fbq('track', event);
+}
+
+// ── Enter para avançar ────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.classList.contains('outro-field') && !e.target.value.trim()) return;
+  if (cur >= 1 && cur <= LAST) advance(cur);
+});
+</script>
+</body>
+</html>
