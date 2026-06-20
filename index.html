@@ -629,6 +629,7 @@ async function doSubmit() {
 
     if (res.ok) {
       trackPixel('CompleteRegistration');
+      trackPixel('Contact');
       goTo('slide-done', 'fwd');
       cur = 0;
     } else {
